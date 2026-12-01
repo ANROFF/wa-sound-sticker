@@ -10,7 +10,7 @@ Alat lokal di laptop (Web Studio `localhost` + CLI) untuk membuat dan mengirim *
 ## Instalasi
 
 ```bash
-git clone <url-repo-ini>
+git clone https://github.com/ANROFF/wa-sound-sticker
 cd wa-sound-sticker
 npm install
 ```
