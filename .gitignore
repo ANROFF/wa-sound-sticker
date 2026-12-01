@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# WhatsApp session credentials & keys (NEVER commit!)
+auth/
+*creds*.json
+*session*
+*.db
+*.sqlite*
+
+# Local temporary uploads & generated media
+tmp/
+preview-out/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.webp
+
+# Environment & logs
+.env
+.env.*
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db

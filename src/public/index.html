@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WA Sound Sticker Studio (Lokal)</title>
+  <style>
+    :root {
+      --bg: #0b141a;
+      --panel: #111b21;
+      --panel-alt: #202c33;
+      --border: #2a3942;
+      --text: #e9edef;
+      --muted: #8696a0;
+      --accent: #00a884;
+      --accent-hover: #06cf9c;
+      --danger: #ef4444;
+      --warn-bg: #2b2310;
+      --warn-border: #8a6d1b;
+      --warn-text: #facc15;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #13382e;
+      color: #5eead4;
+      border: 1px solid #1f5c4b;
+    }
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #fde68a;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+    .notice strong { color: var(--warn-text); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 840px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .dot.connected { background: var(--accent-hover); box-shadow: 0 0 8px var(--accent-hover); }
+    .dot.qr, .dot.connecting { background: #f59e0b; }
+    .dot.disconnected { background: var(--danger); }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--panel-alt);
+      color: var(--text);
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { background: #2a3942; }
+    button.primary { background: var(--accent); color: #041d16; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.danger { background: #4c1d24; color: #fecaca; }
+    button.danger:hover:not(:disabled) { background: #6b222c; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .qr-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      color: #111;
+      padding: 14px;
+      border-radius: 12px;
+      margin: 12px 0;
+    }
+    .qr-box.visible { display: flex; }
+    .qr-box img { width: 230px; height: 230px; }
+    details {
+      margin-top: 8px;
+      background: var(--panel-alt);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="number"], select, input[type="file"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .radio-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+    .radio-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .preview-canvas {
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-color: #1a2329;
+      background-image:
+        linear-gradient(45deg, #222e35 25%, transparent 25%),
+        linear-gradient(-45deg, #222e35 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #222e35 75%),
+        linear-gradient(-45deg, transparent 75%, #222e35 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .preview-canvas img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+    }
+    .pill {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #cbd5e1;
+    }
+    audio { width: 100%; margin-bottom: 12px; }
+    .msg {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.ok { background: #103229; border: 1px solid #166534; color: #86efac; }
+    .msg.err { background: #3b1419; border: 1px solid #991b1b; color: #fecaca; }
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .history-list li {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .pairing-result {
+      margin-top: 8px;
+      font-family: monospace;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      color: #5eead4;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>WA Sound Sticker Studio <span class="badge">Lokal &bull; Non-Bot</span></h1>
+      <span style="font-size: 0.85rem; color: var(--muted);">Berjalan 100% di laptop ini (127.0.0.1)</span>
+    </header>
+
+    <div class="notice">
+      <strong>Catatan Penting:</strong> WhatsApp Web &amp; Desktop Windows saat ini belum memutar suara pada stiker.
+      Setelah mengirim ke <strong>Message Yourself</strong>, buka chat tersebut di <strong>WhatsApp HP (Android/iOS)</strong>,
+      ketuk ikon speaker pada stiker untuk mengetes suaranya, lalu tekan <strong>Tambah ke Favorit</strong>.
+    </div>
+
+    <div class="grid">
+      <div>
+        <section class="card" style="margin-bottom: 18px;">
+          <h2>1. Koneksi WhatsApp (Perangkat Tertaut)</h2>
+          <div class="status-row">
+            <span id="statusDot" class="dot disconnected"></span>
+            <span id="statusText">Belum terhubung</span>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnConnect" class="primary">Hubungkan</button>
+            <button id="btnDisconnect" disabled>Putuskan</button>
+            <button id="btnLogout" class="danger">Logout &amp; Unlink</button>
+          </div>
+
+          <div id="qrBox" class="qr-box">
+            <img id="qrImg" alt="QR Code WhatsApp" />
+            <span style="font-size: 0.82rem;">Buka WhatsApp HP &rarr; Perangkat Tertaut &rarr; Tautkan Perangkat</span>
+          </div>
+
+          <details id="pairingDetails">
+            <summary>Atau tautkan pakai Kode Pairing (tanpa scan QR)</summary>
+            <div style="margin-top: 10px; display: flex; gap: 8px;">
+              <input id="pairingPhone" type="text" placeholder="6281234567890" />
+              <button id="btnPairing">Minta Kode</button>
+            </div>
+            <div id="pairingCodeOut" class="pairing-result"></div>
+          </details>
+
+          <div id="waErrorMsg" class="msg err"></div>
+        </section>
+
+        <section class="card">
+          <h2>2. Buat Stiker Video Bersuara</h2>
+          <form id="convertForm">
+            <div class="field">
+              <label for="visualInput">File Video / GIF / Gambar (MP4, MOV, WebM, GIF, PNG, JPG)</label>
+              <input id="visualInput" type="file" accept="video/*,image/*" required />
+            </div>
+
+            <div class="field">
+              <label>Sumber Audio</label>
+              <div class="radio-group">
+                <label><input type="radio" name="audioSource" value="video" checked /> Pakai suara asli video</label>
+                <label><input type="radio" name="audioSource" value="custom" /> Upload audio terpisah</label>
+              </div>
+            </div>
+
+            <div id="customAudioWrap" class="field" style="display: none;">
+              <label for="audioInput">File Audio Terpisah (MP3, WAV, OGG, M4A)</label>
+              <input id="audioInput" type="file" accept="audio/*" />
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="startSec">Mulai detik ke-</label>
+                <input id="startSec" type="number" min="0" step="0.5" value="0" />
+              </div>
+              <div class="field">
+                <label for="durationSec">Durasi (1&ndash;15 detik)</label>
+                <input id="durationSec" type="number" min="1" max="15" step="0.5" value="5" />
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="cropMode">Mode Crop 512&times;512</label>
+                <select id="cropMode">
+                  <option value="contain">Utuh + Transparan (Default)</option>
+                  <option value="center">Potong Tengah (Square Full)</option>
+                  <option value="top">Potong Atas</option>
+                  <option value="bottom">Potong Bawah</option>
+                  <option value="left">Potong Kiri</option>
+                  <option value="right">Potong Kanan</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fps">Target FPS (Kehalusan)</label>
+                <select id="fps">
+                  <option value="12">12 FPS (Hemat ukuran)</option>
+                  <option value="15" selected>15 FPS (Halus &amp; Aman &mdash; Default)</option>
+                  <option value="20">20 FPS (Lebih halus)</option>
+                  <option value="24">24 FPS (Sangat halus / sinematik)</option>
+                  <option value="30">30 FPS (Maksimal)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="maxKb">Batas Ukuran Maksimal WebP</label>
+              <select id="maxKb">
+                <option value="495" selected>495 KB (Dijamin Bergerak di WA HP &mdash; Default)</option>
+                <option value="950">950 KB (~1 MB &mdash; Eksperimental, lebih tajam)</option>
+                <option value="2048">2 MB (Berisiko freeze di frame 1 pada WA HP)</option>
+                <option value="4096">4 MB (Berisiko freeze di frame 1 pada WA HP)</option>
+                <option value="0">Tanpa Batas (Sering freeze di frame 1 pada WA HP)</option>
+              </select>
+            </div>
+
+            <button id="btnConvert" type="submit" class="primary" style="width: 100%;">Konversi &amp; Buat Preview</button>
+          </form>
+          <div id="convertMsg" class="msg"></div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card" style="margin-bottom: 18px;">
+          <h2>3. Preview &amp; Kirim ke Nomor Sendiri</h2>
+          <div class="preview-canvas">
+            <img id="previewImg" alt="Preview stiker" style="display: none;" />
+            <span id="previewPlaceholder" style="color: var(--muted); font-size: 0.85rem;">Belum ada preview</span>
+          </div>
+
+          <div id="metaPills" class="meta-pills" style="display: none;">
+            <span id="pillWebp" class="pill"></span>
+            <span id="pillAudio" class="pill"></span>
+            <span id="pillDur" class="pill"></span>
+            <span id="pillType" class="pill"></span>
+          </div>
+
+          <audio id="previewAudio" controls style="display: none;"></audio>
+
+          <div class="field">
+            <label for="targetType">Tujuan Pengiriman</label>
+            <select id="targetType">
+              <option value="self" selected>Message Yourself (Nomor Sendiri &mdash; Paling Aman)</option>
+              <option value="group">Grup WhatsApp</option>
+              <option value="channel">Saluran / Channel WhatsApp (Khusus Admin/Pemilik)</option>
+              <option value="contact">Nomor Pribadi Lain (628...)</option>
+            </select>
+          </div>
+
+          <div id="groupTargetWrap" class="field" style="display: none;">
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+              <input id="groupSearch" type="text" placeholder="Cari nama grup..." />
+              <button id="btnLoadGroups" type="button" style="white-space: nowrap;">Muat Grup</button>
+            </div>
+            <select id="groupSelect" style="margin-bottom: 8px;">
+              <option value="">-- Klik &quot;Muat Grup&quot; untuk mengambil daftar grup --</option>
+            </select>
+            <input id="manualGroupJid" type="text" placeholder="Atau tempel JID grup manual: 120363...@g.us" />
+          </div>
+
+          <div id="channelTargetWrap" class="field" style="display: none;">
+            <label for="channelInput">Link Saluran atau JID Saluran (@newsletter)</label>
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+              <input id="channelInput" type="text" placeholder="https://whatsapp.com/channel/0029Va... atau 120363...@newsletter" />
+              <button id="btnResolveChannel" type="button" style="white-space: nowrap;">Cek Saluran</button>
+            </div>
+            <div id="channelInfoBox" class="msg"></div>
+            <div style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">
+              Catatan: hanya Admin/Pemilik saluran yang bisa mengirim; pemutaran suara stiker di Saluran mengikuti dukungan server WhatsApp Channels.
+            </div>
+          </div>
+
+          <div id="contactTargetWrap" class="field" style="display: none;">
+            <label for="targetPhone">Nomor Tujuan (format 628...)</label>
+            <input id="targetPhone" type="text" placeholder="6281234567890" />
+          </div>
+
+          <button id="btnSend" class="primary" style="width: 100%;" disabled>Kirim Stiker Bersuara</button>
+          <div id="sendMsg" class="msg"></div>
+        </section>
+
+        <section class="card">
+          <h2>Riwayat Kirim (Sesi Ini)</h2>
+          <ul id="historyList" class="history-list">
+            <li>Belum ada stiker yang dikirim.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const btnConnect = document.getElementById('btnConnect');
+    const btnDisconnect = document.getElementById('btnDisconnect');
+    const btnLogout = document.getElementById('btnLogout');
+    const qrBox = document.getElementById('qrBox');
+    const qrImg = document.getElementById('qrImg');
+    const waErrorMsg = document.getElementById('waErrorMsg');
+    const pairingPhone = document.getElementById('pairingPhone');
+    const btnPairing = document.getElementById('btnPairing');
+    const pairingCodeOut = document.getElementById('pairingCodeOut');
+
+    const convertForm = document.getElementById('convertForm');
+    const visualInput = document.getElementById('visualInput');
+    const audioInput = document.getElementById('audioInput');
+    const customAudioWrap = document.getElementById('customAudioWrap');
+    const btnConvert = document.getElementById('btnConvert');
+    const convertMsg = document.getElementById('convertMsg');
+
+    const previewImg = document.getElementById('previewImg');
+    const previewPlaceholder = document.getElementById('previewPlaceholder');
+    const previewAudio = document.getElementById('previewAudio');
+    const metaPills = document.getElementById('metaPills');
+    const pillWebp = document.getElementById('pillWebp');
+    const pillAudio = document.getElementById('pillAudio');
+    const pillDur = document.getElementById('pillDur');
+    const pillType = document.getElementById('pillType');
+
+    const targetType = document.getElementById('targetType');
+    const groupTargetWrap = document.getElementById('groupTargetWrap');
+    const groupSearch = document.getElementById('groupSearch');
+    const btnLoadGroups = document.getElementById('btnLoadGroups');
+    const groupSelect = document.getElementById('groupSelect');
+    const manualGroupJid = document.getElementById('manualGroupJid');
+    const channelTargetWrap = document.getElementById('channelTargetWrap');
+    const channelInput = document.getElementById('channelInput');
+    const btnResolveChannel = document.getElementById('btnResolveChannel');
+    const channelInfoBox = document.getElementById('channelInfoBox');
+    const contactTargetWrap = document.getElementById('contactTargetWrap');
+    const targetPhone = document.getElementById('targetPhone');
+    const btnSend = document.getElementById('btnSend');
+    const sendMsg = document.getElementById('sendMsg');
+    const historyList = document.getElementById('historyList');
+
+    let currentJobId = null;
+    let currentPhase = 'disconnected';
+    let loadedGroups = [];
+    let resolvedChannel = null;
+
+    function showMsg(el, text, isErr) {
+      if (!text) {
+        el.className = 'msg';
+        el.textContent = '';
+        return;
+      }
+      el.className = 'msg show ' + (isErr ? 'err' : 'ok');
+      el.textContent = text;
+    }
+
+    function updateSendButton() {
+      btnSend.disabled = !(currentJobId && currentPhase === 'connected');
+    }
+
+    function renderGroupOptions() {
+      const q = groupSearch.value.trim().toLowerCase();
+      const prev = groupSelect.value;
+      const filtered = loadedGroups.filter((g) =>
+        !q || g.name.toLowerCase().includes(q) || g.jid.toLowerCase().includes(q)
+      );
+      groupSelect.innerHTML = '';
+      if (filtered.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = loadedGroups.length === 0
+          ? '-- Klik "Muat Grup" untuk mengambil daftar grup --'
+          : '-- Tidak ada grup yang cocok --';
+        groupSelect.appendChild(opt);
+        return;
+      }
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = `-- Pilih Grup (${filtered.length}) --`;
+      groupSelect.appendChild(placeholder);
+      for (const g of filtered) {
+        const opt = document.createElement('option');
+        opt.value = g.jid;
+        opt.textContent = `${g.name} (${g.participantsCount} anggota)`;
+        opt.dataset.name = g.name;
+        groupSelect.appendChild(opt);
+      }
+      if (prev && filtered.some((g) => g.jid === prev)) {
+        groupSelect.value = prev;
+      }
+    }
+
+    async function loadGroups() {
+      if (currentPhase !== 'connected') {
+        showMsg(sendMsg, 'Hubungkan WhatsApp dulu sebelum memuat daftar grup.', true);
+        return;
+      }
+      btnLoadGroups.disabled = true;
+      btnLoadGroups.textContent = 'Memuat...';
+      showMsg(sendMsg, '', false);
+      try {
+        const res = await fetch('/api/wa/groups');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal memuat grup');
+        loadedGroups = data.groups || [];
+        renderGroupOptions();
+      } catch (err) {
+        showMsg(sendMsg, err.message, true);
+      } finally {
+        btnLoadGroups.disabled = false;
+        btnLoadGroups.textContent = 'Muat Grup';
+      }
+    }
+
+    function renderState(state) {
+      currentPhase = state.phase || 'disconnected';
+      statusDot.className = 'dot ' + currentPhase;
+
+      if (currentPhase === 'connected') {
+        const who = state.user?.name || state.user?.selfJid || 'Terhubung';
+        statusText.textContent = 'Terhubung sebagai ' + who;
+      } else if (currentPhase === 'qr') {
+        statusText.textContent = 'Menunggu scan QR Code...';
+      } else if (currentPhase === 'connecting') {
+        statusText.textContent = 'Menghubungkan ke WhatsApp...';
+      } else {
+        statusText.textContent = 'Belum terhubung';
+      }
+
+      btnConnect.disabled = currentPhase === 'connected' || currentPhase === 'connecting';
+      btnDisconnect.disabled = currentPhase === 'disconnected';
+
+      if (currentPhase === 'qr' && state.qrDataUrl) {
+        qrImg.src = state.qrDataUrl;
+        qrBox.classList.add('visible');
+      } else {
+        qrBox.classList.remove('visible');
+      }
+
+      showMsg(waErrorMsg, state.lastError || '', true);
+
+      if (Array.isArray(state.history) && state.history.length > 0) {
+        historyList.innerHTML = '';
+        for (const item of state.history) {
+          const li = document.createElement('li');
+          let targetLabel = item.targetJid;
+          if (item.isSelf) targetLabel = 'Message Yourself';
+          else if (item.targetType === 'group') targetLabel = `Grup: ${item.targetLabel || item.targetJid}`;
+          else if (item.targetType === 'channel') targetLabel = `Saluran: ${item.targetLabel || item.targetJid}`;
+          const time = new Date(item.sentAt).toLocaleTimeString('id-ID');
+          li.textContent = `${time} — ${targetLabel} (${item.isAnimated ? 'Animasi' : 'Statis'}, ${item.durationSec}s)`;
+          historyList.appendChild(li);
+        }
+      }
+
+      updateSendButton();
+    }
+
+    document.querySelectorAll('input[name="audioSource"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        const isCustom = document.querySelector('input[name="audioSource"]:checked').value === 'custom';
+        customAudioWrap.style.display = isCustom ? 'block' : 'none';
+      });
+    });
+
+    targetType.addEventListener('change', () => {
+      const val = targetType.value;
+      groupTargetWrap.style.display = val === 'group' ? 'block' : 'none';
+      channelTargetWrap.style.display = val === 'channel' ? 'block' : 'none';
+      contactTargetWrap.style.display = val === 'contact' ? 'block' : 'none';
+      if (val === 'group' && currentPhase === 'connected' && loadedGroups.length === 0) {
+        void loadGroups();
+      }
+    });
+
+    groupSearch.addEventListener('input', renderGroupOptions);
+    btnLoadGroups.addEventListener('click', loadGroups);
+
+    channelInput.addEventListener('input', () => {
+      resolvedChannel = null;
+      showMsg(channelInfoBox, '', false);
+    });
+
+    btnResolveChannel.addEventListener('click', async () => {
+      const raw = channelInput.value.trim();
+      if (!raw) {
+        showMsg(channelInfoBox, 'Masukkan link atau JID saluran terlebih dahulu.', true);
+        return;
+      }
+      btnResolveChannel.disabled = true;
+      btnResolveChannel.textContent = 'Mengecek...';
+      try {
+        const data = await postJson('/api/wa/resolve-channel', { input: raw });
+        resolvedChannel = data.channel;
+        if (resolvedChannel.role === 'SUBSCRIBER' || resolvedChannel.role === 'GUEST') {
+          showMsg(channelInfoBox, `${resolvedChannel.name} (${resolvedChannel.subscribers} pengikut) — Role kamu: ${resolvedChannel.role} (Tidak bisa kirim: harus OWNER/ADMIN)`, true);
+        } else if (resolvedChannel.role === 'UNKNOWN') {
+          showMsg(channelInfoBox, `${resolvedChannel.name} (${resolvedChannel.subscribers} pengikut) — JID: ${resolvedChannel.jid}. Role tidak dikembalikan server WA, tetap bisa langsung kirim jika kamu Admin/Pemilik.`, false);
+        } else {
+          showMsg(channelInfoBox, `${resolvedChannel.name} (${resolvedChannel.subscribers} pengikut) — Role kamu: ${resolvedChannel.role} (Bisa kirim)`, false);
+        }
+      } catch (err) {
+        resolvedChannel = null;
+        showMsg(channelInfoBox, err.message, true);
+      } finally {
+        btnResolveChannel.disabled = false;
+        btnResolveChannel.textContent = 'Cek Saluran';
+      }
+    });
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Permintaan gagal');
+      return data;
+    }
+
+    btnConnect.addEventListener('click', async () => {
+      try {
+        showMsg(waErrorMsg, '', true);
+        renderState(await postJson('/api/wa/connect'));
+      } catch (e) {
+        showMsg(waErrorMsg, e.message, true);
+      }
+    });
+
+    btnDisconnect.addEventListener('click', async () => {
+      try {
+        renderState(await postJson('/api/wa/disconnect'));
+      } catch (e) {
+        showMsg(waErrorMsg, e.message, true);
+      }
+    });
+
+    btnLogout.addEventListener('click', async () => {
+      try {
+        pairingCodeOut.textContent = '';
+        renderState(await postJson('/api/wa/logout'));
+      } catch (e) {
+        showMsg(waErrorMsg, e.message, true);
+      }
+    });
+
+    btnPairing.addEventListener('click', async () => {
+      try {
+        pairingCodeOut.textContent = 'Meminta kode...';
+        const res = await postJson('/api/wa/pairing-code', { phone: pairingPhone.value });
+        pairingCodeOut.textContent = res.code;
+      } catch (e) {
+        pairingCodeOut.textContent = '';
+        showMsg(waErrorMsg, e.message, true);
+      }
+    });
+
+    convertForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!visualInput.files[0]) return;
+
+      btnConvert.disabled = true;
+      btnConvert.textContent = 'Mengonversi via FFmpeg...';
+      showMsg(convertMsg, '', false);
+      showMsg(sendMsg, '', false);
+
+      try {
+        const fd = new FormData();
+        fd.append('visual', visualInput.files[0]);
+        const isCustom = document.querySelector('input[name="audioSource"]:checked').value === 'custom';
+        if (isCustom && audioInput.files[0]) {
+          fd.append('audio', audioInput.files[0]);
+        }
+        fd.append('startSec', document.getElementById('startSec').value);
+        fd.append('durationSec', document.getElementById('durationSec').value);
+        fd.append('cropMode', document.getElementById('cropMode').value);
+        fd.append('fps', document.getElementById('fps').value);
+        fd.append('maxKb', document.getElementById('maxKb').value);
+
+        const res = await fetch('/api/convert', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Konversi gagal');
+
+        currentJobId = data.jobId;
+        previewImg.src = data.webpUrl + '?t=' + Date.now();
+        previewImg.style.display = 'block';
+        previewPlaceholder.style.display = 'none';
+
+        previewAudio.src = data.audioUrl + '?t=' + Date.now();
+        previewAudio.style.display = 'block';
+
+        const fmtSize = (bytes) => bytes >= 1024 * 1024
+          ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+          : `${(bytes / 1024).toFixed(1)} KB`;
+        const limitText = data.maxKb === 0
+          ? 'Tanpa Batas'
+          : (data.maxKb >= 1024 ? `${(data.maxKb / 1024).toFixed(data.maxKb % 1024 === 0 ? 0 : 1)} MB` : `${data.maxKb} KB`);
+        pillWebp.textContent = `WebP: ${fmtSize(data.webpSizeBytes)} (${limitText})`;
+        pillAudio.textContent = `Audio: ${(data.audioSizeBytes / 1024).toFixed(1)} KB`;
+        pillDur.textContent = `Durasi: ${data.durationSec}s`;
+        pillType.textContent = data.isAnimated ? `FPS: ${data.fpsUsed} fps` : 'Statis';
+        metaPills.style.display = 'flex';
+
+        if (data.overLimit) {
+          showMsg(convertMsg, `Peringatan: ukuran WebP ${fmtSize(data.webpSizeBytes)} melebihi batas ${limitText} (${data.profileUsed}). Coba kurangi durasi sedikit atau turunkan FPS ke 12.`, true);
+        } else if (data.isAnimated && data.webpSizeBytes > 500 * 1024) {
+          showMsg(convertMsg, `Preview siap (${data.profileUsed}). Catatan: ukuran ${fmtSize(data.webpSizeBytes)} > 500 KB — jika di WhatsApp HP stiker membeku di frame 1, turunkan batas ukuran ke 495 KB atau 950 KB dengan 15 FPS.`, true);
+        } else {
+          showMsg(convertMsg, `Preview siap (${data.profileUsed}).`, false);
+        }
+        updateSendButton();
+      } catch (err) {
+        showMsg(convertMsg, err.message, true);
+      } finally {
+        btnConvert.disabled = false;
+        btnConvert.textContent = 'Konversi & Buat Preview';
+      }
+    });
+
+    btnSend.addEventListener('click', async () => {
+      if (!currentJobId) return;
+      btnSend.disabled = true;
+      btnSend.textContent = 'Mengirim ke WhatsApp...';
+      showMsg(sendMsg, '', false);
+      try {
+        const payload = { jobId: currentJobId };
+        const mode = targetType.value;
+        if (mode === 'group') {
+          const manual = manualGroupJid.value.trim();
+          const selected = groupSelect.value;
+          const jid = manual || selected;
+          if (!jid) throw new Error('Pilih grup dari daftar atau masukkan JID grup (120363...@g.us).');
+          payload.targetJid = jid;
+          const selectedOpt = groupSelect.selectedOptions[0];
+          if (!manual && selectedOpt?.dataset?.name) {
+            payload.targetLabel = selectedOpt.dataset.name;
+          }
+        } else if (mode === 'channel') {
+          const raw = channelInput.value.trim();
+          if (resolvedChannel?.jid) {
+            if (resolvedChannel.role === 'SUBSCRIBER' || resolvedChannel.role === 'GUEST') {
+              throw new Error(`Role kamu di "${resolvedChannel.name}" adalah ${resolvedChannel.role}. Hanya OWNER/ADMIN yang bisa posting ke Saluran.`);
+            }
+            payload.targetJid = resolvedChannel.jid;
+            payload.targetLabel = resolvedChannel.name;
+          } else if (raw) {
+            payload.targetPhone = raw;
+          } else {
+            throw new Error('Masukkan link Saluran atau JID @newsletter terlebih dahulu.');
+          }
+        } else if (mode === 'contact') {
+          const phone = targetPhone.value.trim();
+          if (!phone) throw new Error('Masukkan nomor tujuan (format 628...).');
+          payload.targetPhone = phone;
+        }
+
+        const data = await postJson('/api/send', payload);
+        let dest = data.targetJid;
+        if (data.isSelf) dest = 'Message Yourself (nomor sendiri)';
+        else if (data.targetType === 'group') dest = `Grup ${data.targetLabel || data.targetJid}`;
+        else if (data.targetType === 'channel') dest = `Saluran ${data.targetLabel || data.targetJid}`;
+        showMsg(sendMsg, `Terkirim ke ${dest}! ID: ${data.messageId}. Cek dan tes suara di WhatsApp HP.`, false);
+      } catch (err) {
+        showMsg(sendMsg, err.message, true);
+      } finally {
+        btnSend.textContent = 'Kirim Stiker Bersuara';
+        updateSendButton();
+      }
+    });
+
+    fetch('/api/status').then((r) => r.json()).then(renderState).catch(() => {});
+    const evtSource = new EventSource('/api/events');
+    evtSource.addEventListener('state', (ev) => {
+      try {
+        renderState(JSON.parse(ev.data));
+      } catch {}
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "wa-sound-sticker",
+  "version": "1.0.0",
+  "description": "Self-hosted local WhatsApp Sound Sticker Studio (Web UI + CLI) without auto-reply bot behavior",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "cli": "node cli.js",
+    "test": "node test/verify.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "pino": "^9.6.0",
+    "protobufjs": "^7.5.6",
+    "qrcode": "^1.5.4"
+  }
+}
